@@ -18,15 +18,15 @@ jobs:
           unzip -q "$(ls *.zip | head -n1)" -d work
           PROJ=$(dirname "$(find work -name settings.gradle.kts | head -n1)")
           echo "PROJ=$PROJ" >> $GITHUB_ENV
-      - name: google-services.json (secret se, agar zip mein nahi)
+      - name: google-services.json
         run: |
-          if [ ! -f "$PROJ/app/google-services.json" ]; then
-            echo "${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}" | base64 -d > "$PROJ/app/google-services.json"
+          if [ -f google-services.json ]; then
+            cp google-services.json "$PROJ/app/google-services.json"
           fi
+          test -f "$PROJ/app/google-services.json" || { echo "google-services.json repo mein upload karo"; exit 1; }
       - name: Build
         run: cd "$PROJ" && gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: MentalAbility-debug-apk
           path: ${{ env.PROJ }}/app/build/outputs/apk/debug/*.apk
-          
